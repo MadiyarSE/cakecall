@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import math
+import os
 import re
+import secrets
 from pathlib import Path
 
 import segno
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from livekit.api import AccessToken, RoomAgentDispatch, RoomConfiguration, VideoGrants
 
 import shop
 
@@ -173,6 +176,31 @@ def state() -> dict:
         "order": orders[0] if orders else None,
         "actions": actions,
     }
+
+
+@app.get("/token")
+def livekit_token() -> JSONResponse:
+    url = os.getenv("LIVEKIT_URL", "")
+    api_key = os.getenv("LIVEKIT_API_KEY", "")
+    api_secret = os.getenv("LIVEKIT_API_SECRET", "")
+    if not (url and api_key and api_secret):
+        raise HTTPException(status_code=500, detail="LiveKit is not configured")
+    room = "cakecall-" + secrets.token_hex(4)
+    token = (
+        AccessToken(api_key, api_secret)
+        .with_identity("customer")
+        .with_grants(VideoGrants(
+            room_join=True,
+            room=room,
+            can_publish=True,
+            can_subscribe=True,
+        ))
+        .with_room_config(RoomConfiguration(
+            agents=[RoomAgentDispatch(agent_name="cakecall")],
+        ))
+        .to_jwt()
+    )
+    return JSONResponse({"url": url, "token": token})
 
 
 @app.get("/api/state")

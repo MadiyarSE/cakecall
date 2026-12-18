@@ -71,6 +71,17 @@
     .bigwave i:nth-child(1) { animation-delay: 0s; } .bigwave i:nth-child(2) { animation-delay: .1s; }
     .bigwave i:nth-child(3) { animation-delay: .2s; } .bigwave i:nth-child(4) { animation-delay: .3s; }
     .bigwave i:nth-child(5) { animation-delay: .15s; }
+    .call-dock { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    button.call {
+      border: 0; cursor: pointer; border-radius: 16px; padding: 12px 22px;
+      font: inherit; font-weight: 600; font-size: 16px; color: #1a1210;
+      background: linear-gradient(180deg, #e7c27a, var(--gold));
+    }
+    button.call.live { color: #fff; background: #b42318; }
+    .cam { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+    #self-preview { width: 112px; height: 72px; border-radius: 16px; object-fit: cover; display: none; border: 1px solid var(--line); background: #000; }
+    #self-preview.on { display: block; }
+    #remote-audio { display: none; }
     .rail-wrap { position: relative; flex: none; }
     .rail { position: absolute; left: 15px; top: 16px; bottom: 16px; width: 2px; background: rgba(245, 230, 211, 0.12); }
     .rail-fill { width: 100%; height: 0; background: linear-gradient(var(--gold), #f0d7a8); transition: height .6s ease; }
@@ -141,6 +152,12 @@
       <section>
         <h2>Live call</h2>
         <div class="transcript" id="transcript"></div>
+        <div class="call-dock">
+          <button class="call" id="call" type="button">📞 Call Sophie</button>
+          <label class="cam"><input id="cam" type="checkbox" /> 📷 Show cake photo</label>
+          <video id="self-preview" autoplay muted playsinline></video>
+          <div id="remote-audio"></div>
+        </div>
       </section>
       <section>
         <h2>Order progress</h2>
@@ -164,6 +181,7 @@
       <button class="close" id="modal-close" type="button">Close</button>
     </div>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
   <script>
     const transcriptEl = document.getElementById("transcript");
     const stepsEl = document.getElementById("steps");
@@ -175,6 +193,11 @@
     let seenOrder = undefined;
     let revenueNow = 0;
     let signature = "";
+    let inCall = false;
+    let serverLive = false;
+    let lkRoom = null;
+    let audioCtx = null;
+    let analyser = null;
 
     function esc(value) {
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -211,10 +234,15 @@
       }
       requestAnimationFrame(frame);
     }
-    function render(data) {
-      const live = !!data.call_active;
+    function paintLive() {
+      const live = serverLive || inCall;
       pill.classList.toggle("on", live);
       pillText.textContent = live ? "Live call" : "Waiting for call";
+    }
+    function render(data) {
+      serverLive = !!data.call_active;
+      paintLive();
+      const live = serverLive || inCall;
       const stats = data.stats || {};
       document.getElementById("orders-today").textContent = stats.orders_today || 0;
       countTo(Number(stats.revenue_today || 0));
@@ -304,6 +332,91 @@
       link.textContent = payload.url;
       document.getElementById("modal").classList.add("show");
     }
+
+    function meter() {
+      if (!analyser || !inCall) return;
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(bins);
+      document.querySelectorAll(".wave i, .bigwave i").forEach((bar, index) => {
+        const level = bins[index * 2] || bins[index] || 0;
+        bar.style.animation = "none";
+        bar.style.height = (4 + (level / 255) * 30) + "px";
+      });
+      requestAnimationFrame(meter);
+    }
+    function watchLevel(track) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = audioCtx || new Ctx();
+      const source = audioCtx.createMediaStreamSource(new MediaStream([track.mediaStreamTrack]));
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+      audioCtx.resume();
+      meter();
+    }
+    async function hangup() {
+      if (lkRoom) {
+        lkRoom.localParticipant.setMicrophoneEnabled(false).catch(() => {});
+        lkRoom.localParticipant.setCameraEnabled(false).catch(() => {});
+        lkRoom.disconnect();
+      }
+      lkRoom = null;
+      inCall = false;
+      document.getElementById("remote-audio").replaceChildren();
+      document.getElementById("self-preview").classList.remove("on");
+      document.getElementById("cam").checked = false;
+      const btn = document.getElementById("call");
+      btn.classList.remove("live");
+      btn.textContent = "📞 Call Sophie";
+      paintLive();
+    }
+    async function callSophie() {
+      const btn = document.getElementById("call");
+      btn.disabled = true;
+      try {
+        const response = await fetch("/token");
+        if (!response.ok) throw new Error("token");
+        const payload = await response.json();
+        lkRoom = new LivekitClient.Room();
+        lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind !== LivekitClient.Track.Kind.Audio) return;
+          const el = track.attach();
+          el.autoplay = true;
+          document.getElementById("remote-audio").appendChild(el);
+          watchLevel(track);
+        });
+        lkRoom.on(LivekitClient.RoomEvent.Disconnected, () => { if (inCall) hangup(); });
+        await lkRoom.connect(payload.url, payload.token);
+        await lkRoom.localParticipant.setMicrophoneEnabled(true);
+        inCall = true;
+        btn.classList.add("live");
+        btn.textContent = "Hang up";
+        paintLive();
+      } catch (err) {
+        if (lkRoom) lkRoom.disconnect();
+        lkRoom = null;
+        inCall = false;
+        btn.classList.remove("live");
+        btn.textContent = "📞 Call Sophie";
+        paintLive();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    document.getElementById("call").addEventListener("click", () => {
+      if (inCall) hangup();
+      else callSophie();
+    });
+    document.getElementById("cam").addEventListener("change", async (event) => {
+      const video = document.getElementById("self-preview");
+      if (!lkRoom) { event.target.checked = false; return; }
+      await lkRoom.localParticipant.setCameraEnabled(event.target.checked);
+      video.classList.toggle("on", event.target.checked);
+      if (!event.target.checked) return;
+      for (const pub of lkRoom.localParticipant.videoTrackPublications.values()) {
+        if (pub.track) pub.track.attach(video);
+      }
+    });
 
     document.body.addEventListener("click", (event) => {
       const kind = event.target.closest("button.kind");
