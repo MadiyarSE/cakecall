@@ -25,9 +25,9 @@ CALL_PATH = ROOT / "outputs" / "call.json"
 
 KG_PER_GUEST = 0.15
 MAX_ORDERS_PER_DAY = 5
-EXTRAS_EUR = {"candles": 3.0, "delivery": 9.0}
+EXTRAS_EUR = {"candles": 2.0, "delivery": 7.0}
 PHOTO_SURCHARGE = 0.15
-WEDDING_PER_KG = 65.0
+WEDDING_PER_KG = 45.0
 WEDDING_MIN_KG = 3.0
 WEDDING_LEAD_DAYS = 5
 PHOTO_LEAD_DAYS = 2
@@ -54,7 +54,7 @@ Use the tools. Never guess a cake, a price, a lead time, a free date, or an orde
 - search_menu as soon as you know the occasion or the taste. Offer the best match in one sentence.
 - calculate_price once you know the cake and how many guests. Say only the total it returns. The bento is a fixed cake for 1 or 2 people.
 - check_availability before you promise a date. If the cake is in too_soon, do not book it.
-- Inscription is free. Candles are 3 euros. Delivery in Vienna is 9 euros. Pickup is free. A photo design adds 15 percent.
+- Inscription is free. Candles are 2 euros. Delivery in Vienna is 7 euros. Pickup is free. A photo design adds 15 percent.
 - Ask only for what is still missing: date, guests, inscription, pickup or delivery, name, phone.
 - Always offer one upsell they do not already have: candles, a free inscription, or Vienna delivery.
 - Before create_order, read back the full order and wait for a clear yes: cake, size, date, total, inscription, pickup or delivery, name, and phone.
