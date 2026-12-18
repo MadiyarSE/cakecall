@@ -3,323 +3,171 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CakeCall — AI order manager for Tortenhaus Vienna</title>
+  <title>CakeCall · Tortenhaus Vienna</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,640&family=Outfit:wght@380;500;640&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@420;640&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #f6efe4;
-      --muted: #cbb8a4;
-      --line: rgba(246, 239, 228, 0.12);
+      --ink: #f7f1e8;
+      --muted: #b5a89a;
+      --line: rgba(247, 241, 232, 0.12);
       --gold: #e4b56a;
-      --apricot: #e39b73;
-      --card: #2a1c16;
-      --bg: #140e0c;
+      --card: #221c18;
+      --bg: #100e0c;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      font-family: Outfit, "Avenir Next", sans-serif;
-      background:
-        radial-gradient(900px 420px at 8% -10%, rgba(227, 155, 115, 0.22), transparent 55%),
-        radial-gradient(700px 380px at 100% 0%, rgba(228, 181, 106, 0.12), transparent 50%),
-        var(--bg);
-    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Outfit, "Avenir Next", sans-serif; }
+    .screen { height: 100vh; display: flex; flex-direction: column; }
     header {
+      height: 76px;
+      flex: none;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      padding: 28px 32px 18px;
+      align-items: center;
+      gap: 22px;
+      padding: 0 28px;
       border-bottom: 1px solid var(--line);
     }
-    h1 {
-      margin: 0;
-      font-family: Fraunces, Georgia, serif;
-      font-weight: 520;
-      font-size: 34px;
-      letter-spacing: -0.03em;
-    }
-    h1 span { color: var(--gold); }
-    .live {
-      color: var(--muted);
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-right: 8px;
-      border-radius: 50%;
-      background: #8fce7a;
-      box-shadow: 0 0 0 0 rgba(143, 206, 122, 0.7);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      70% { box-shadow: 0 0 0 8px rgba(143, 206, 122, 0); }
-    }
-    main {
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
-      gap: 22px;
-      padding: 22px 32px 40px;
-    }
-    section h2 {
-      margin: 0 0 12px;
-      font-size: 13px;
-      font-weight: 640;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .stack { display: flex; flex-direction: column; gap: 14px; }
-    .card, .entry, .empty {
-      background: linear-gradient(180deg, rgba(255, 244, 230, 0.04), transparent 40%), var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-    }
-    .card { padding: 18px 18px 16px; }
-    .hero {
-      height: 168px;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      overflow: hidden;
-    }
-    .hero img, .placeholder {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .placeholder {
-      display: grid;
-      place-items: center;
-      font-size: 64px;
-    }
-    .note {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .menu {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .tile {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--card);
-    }
-    .tile .placeholder, .tile img { height: 84px; font-size: 34px; }
-    .tile p {
-      margin: 0;
-      padding: 8px 10px 10px;
-      font-size: 13px;
-      line-height: 1.3;
-    }
-    .tile small { display: block; color: var(--gold); margin-top: 2px; }
-    .card-top, .who {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: baseline;
-    }
-    .oid {
-      font-family: Fraunces, Georgia, serif;
-      color: var(--gold);
-      font-size: 20px;
-    }
-    .when { color: var(--muted); font-size: 13px; }
-    .cake {
-      margin: 8px 0 2px;
-      font-family: Fraunces, Georgia, serif;
-      font-size: 28px;
-      letter-spacing: -0.03em;
-    }
-    .who { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin: 0 0 14px;
-    }
-    .total-line {
-      margin: 2px 0 14px;
-      font-family: Fraunces, Georgia, serif;
-      font-size: 26px;
-      color: var(--apricot);
-    }
-    .total-line small {
-      display: block;
-      margin-bottom: 2px;
-      color: var(--muted);
-      font-family: Outfit, "Avenir Next", sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .facts div {
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.22);
-    }
-    .facts small {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .total { color: var(--apricot); font-weight: 640; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .action {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 14px;
-      background: rgba(0, 0, 0, 0.2);
-    }
-    .action a, .action span.dead {
-      flex: 1;
+    h1 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 560; letter-spacing: -0.03em; }
+    .pill {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      min-height: 42px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      text-decoration: none;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 640;
-      line-height: 1.2;
-    }
-    .action a {
-      color: #1a1210;
-      background: linear-gradient(180deg, #f0d7a4, var(--gold));
-    }
-    .action a.quiet { background: linear-gradient(180deg, #f2c7ae, var(--apricot)); }
-    .action span.dead { color: var(--muted); background: transparent; border: 1px dashed var(--line); }
-    .action svg {
-      width: 74px;
-      height: 74px;
-      flex: none;
-      border-radius: 8px;
-      background: #f6efe4;
-    }
-    .empty, .entry { padding: 16px 16px; color: var(--muted); }
-    .log {
-      max-height: calc(100vh - 150px);
-      overflow: auto;
-      padding-right: 4px;
-    }
-    .entry { margin-bottom: 10px; }
-    .entry header {
-      display: flex;
-      justify-content: space-between;
       gap: 8px;
-      padding: 0;
-      border: 0;
-      align-items: center;
-    }
-    .pill {
-      color: #1a1210;
-      background: var(--gold);
+      padding: 8px 14px;
       border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 12px;
+      background: #2a2420;
+      color: var(--muted);
+      font-size: 16px;
       font-weight: 640;
     }
-    .pill.bad { background: #e08b7a; }
-    pre {
-      margin: 10px 0 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: "SF Mono", ui-monospace, monospace;
-      font-size: 12px;
-      line-height: 1.45;
-      color: #eadccb;
+    .pill.on { background: #163224; color: #b6f0c8; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #6d645c; }
+    .pill.on .dot { background: #3ddc84; }
+    .stats { margin-left: auto; display: flex; gap: 28px; }
+    .stats div { text-align: right; }
+    .stats small { display: block; color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .stats strong { font-size: 26px; font-weight: 640; }
+    button.reset {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
     }
-    @media (max-width: 980px) {
-      header {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 22px 18px 14px;
-      }
-      main { grid-template-columns: 1fr; padding: 16px 18px 32px; }
-      .facts { grid-template-columns: 1fr 1fr; }
-      .actions { grid-template-columns: 1fr; }
-      h1 { font-size: 28px; }
-      .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 40% 35% 25%; }
+    section { min-height: 0; padding: 18px 22px 16px; display: flex; flex-direction: column; }
+    section + section { border-left: 1px solid var(--line); }
+    h2 { margin: 0 0 12px; color: var(--muted); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .transcript { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; overflow: hidden; }
+    .bubble { max-width: 92%; padding: 12px 14px; border-radius: 18px; font-size: 20px; line-height: 1.3; }
+    .bubble.customer { align-self: flex-start; background: #2a2420; }
+    .bubble.agent { align-self: flex-end; background: #3d2c1e; }
+    .who { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .empty { color: var(--muted); font-size: 20px; }
+    .steps { list-style: none; margin: 0; padding: 0; }
+    .step { display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; opacity: 0.38; }
+    .step.on { opacity: 1; }
+    .badge {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: #2a2420; font-size: 20px;
     }
+    .step.on .badge { background: var(--gold); }
+    .step .label { font-size: 15px; font-weight: 640; }
+    .step .detail { font-size: 18px; line-height: 1.2; }
+    .order {
+      margin-top: auto;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .order-top { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
+    .order img, .ph { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; }
+    .ph { display: grid; place-items: center; font-size: 40px; }
+    .cake { font-family: Fraunces, Georgia, serif; font-size: 26px; line-height: 1.05; }
+    .meta { margin-top: 6px; color: var(--muted); font-size: 16px; }
+    .total { margin-top: 8px; color: var(--gold); font-size: 28px; font-weight: 640; }
+    .was { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    button.wa {
+      border: 0; cursor: pointer;
+      background: #25d366; color: #083018;
+      font: inherit; font-size: 18px; font-weight: 640;
+      border-radius: 12px; padding: 12px 10px;
+    }
+    button.wa:disabled { opacity: 0.4; cursor: default; }
+    .feed { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+    .action {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 16px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .action pre { display: none; margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; color: var(--muted); font-size: 11px; }
+    .action.open pre { display: block; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; place-items: center; z-index: 5; }
+    .modal.show { display: grid; }
+    .sheet { width: min(520px, 94vw); background: #171310; border-radius: 22px; padding: 22px; text-align: center; }
+    .sheet h3 { margin: 0 0 12px; font-size: 24px; }
+    .qrbox { display: inline-block; background: #fff; padding: 12px; border-radius: 16px; }
+    .qrbox svg { width: 320px; height: 320px; display: block; }
+    .link { display: block; margin: 12px 0; color: var(--gold); font-size: 14px; word-break: break-all; }
+    .preview { margin: 0; text-align: left; white-space: pre-wrap; background: #d9fdd3; color: #111; border-radius: 14px 14px 14px 4px; padding: 12px 14px; font-size: 16px; line-height: 1.35; }
+    .close { margin-top: 14px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>CakeCall <span>—</span> AI order manager for Tortenhaus Vienna</h1>
-      <p class="note">Eastern European cakes. Prices are demo estimates.</p>
+  <div class="screen">
+    <header>
+      <h1>CakeCall · Tortenhaus Vienna</h1>
+      <div class="pill" id="pill"><span class="dot"></span><span id="pill-text">Waiting for call</span></div>
+      <div class="stats">
+        <div><small>Orders today</small><strong id="orders-today">0</strong></div>
+        <div><small>Revenue today</small><strong id="revenue-today">€0.00</strong></div>
+      </div>
+      <button class="reset" id="reset" type="button">Reset</button>
+    </header>
+    <main>
+      <section>
+        <h2>Live call</h2>
+        <div class="transcript" id="transcript"></div>
+      </section>
+      <section>
+        <h2>Order progress</h2>
+        <ol class="steps" id="steps"></ol>
+        <div id="order"></div>
+      </section>
+      <section>
+        <h2>Agent actions</h2>
+        <div class="feed" id="feed"></div>
+      </section>
+    </main>
+  </div>
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h3 id="modal-title">WhatsApp</h3>
+      <div class="qrbox" id="modal-qr"></div>
+      <a class="link" id="modal-link" href="#" target="_blank" rel="noopener"></a>
+      <p class="preview" id="modal-preview"></p>
+      <button class="close" id="modal-close" type="button">Close</button>
     </div>
-    <div class="live"><span class="dot"></span><span id="stamp">connecting</span></div>
-  </header>
-  <main>
-    <section>
-      <h2>Menu</h2>
-      <div id="menu" class="menu"></div>
-      <h2>Orders</h2>
-      <div id="orders" class="stack"></div>
-    </section>
-    <section>
-      <h2>Tool calls</h2>
-      <div id="log" class="log"></div>
-    </section>
-  </main>
+  </div>
   <script>
-    const ordersEl = document.getElementById("orders");
-    const menuEl = document.getElementById("menu");
-    const logEl = document.getElementById("log");
-    const stampEl = document.getElementById("stamp");
+    const transcriptEl = document.getElementById("transcript");
+    const stepsEl = document.getElementById("steps");
+    const orderEl = document.getElementById("order");
+    const feedEl = document.getElementById("feed");
+    const pill = document.getElementById("pill");
+    const pillText = document.getElementById("pill-text");
 
     function esc(value) {
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
-    }
-
-    function money(value) {
-      return Number(value).toFixed(2) + " EUR";
-    }
-
-    function shorten(value) {
-      if (typeof value === "string" && value.startsWith("https://wa.me/")) {
-        const phone = value.slice("https://wa.me/".length).split("?")[0];
-        return "https://wa.me/" + phone + "?text=…";
-      }
-      if (Array.isArray(value)) return value.map(shorten);
-      if (value && typeof value === "object") {
-        const out = {};
-        for (const [key, item] of Object.entries(value)) out[key] = shorten(item);
-        return out;
-      }
-      return value;
-    }
-
-    function button(label, href, quiet) {
-      if (!href) return `<span class="dead">${esc(label)}</span>`;
-      const cls = quiet ? " class=\"quiet\"" : "";
-      return `<a${cls} href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
     }
 
     function gradient(seed) {
@@ -328,87 +176,99 @@
       return `linear-gradient(145deg, hsl(${hue} 46% 42%), hsl(${(hue + 36) % 360} 32% 16%))`;
     }
 
-    function visual(item) {
-      if (item.image_url) {
-        return `<img src="${esc(item.image_url)}" alt="${esc(item.name || item.cake_name || "Cake")}">`;
-      }
-      return `<div class="placeholder" style="background:${gradient(item.id || item.cake_name)}">${esc(item.emoji || "🎂")}</div>`;
-    }
-
     function render(data) {
-      const menu = data.menu || [];
-      menuEl.innerHTML = menu.map((cake) => `<article class="tile">
-        ${visual(cake)}
-        <p>${esc(cake.name)}<small>${esc(cake.price_label)} · demo</small></p>
-      </article>`).join("");
+      pill.classList.toggle("on", !!data.call_active);
+      pillText.textContent = data.call_active ? "Call in progress" : "Waiting for call";
+      const stats = data.stats || {};
+      document.getElementById("orders-today").textContent = stats.orders_today || 0;
+      document.getElementById("revenue-today").textContent = "€" + Number(stats.revenue_today || 0).toFixed(2);
 
-      const orders = data.orders || [];
-      if (!orders.length) {
-        ordersEl.innerHTML = `<div class="empty">No orders yet. Place one by voice and it will land here.</div>`;
+      const lines = (data.transcript || []).slice(-6);
+      transcriptEl.innerHTML = lines.length
+        ? lines.map((line) => `<div class="bubble ${line.role === "agent" ? "agent" : "customer"}">
+            <span class="who">${line.role === "agent" ? "Sophie" : "Customer"}</span>${esc(line.text)}
+          </div>`).join("")
+        : `<div class="empty">The conversation will appear here.</div>`;
+
+      stepsEl.innerHTML = (data.steps || []).map((step) => `<li class="step${step.on ? " on" : ""}">
+        <div class="badge">${esc(step.icon)}</div>
+        <div>
+          <div class="label">${esc(step.number)} ${esc(step.label)}</div>
+          <div class="detail">${esc(step.detail || "—")}</div>
+        </div>
+      </li>`).join("");
+
+      const order = data.order;
+      if (!order) {
+        orderEl.innerHTML = `<div class="order"><div class="empty">No order yet.</div></div>`;
       } else {
-        ordersEl.innerHTML = orders.map((order) => {
-          const where = order.delivery ? "Delivery" : "Pickup";
-          const inscription = order.inscription || "None";
-          const extras = (order.extras || []).join(", ") || "None";
-          return `<article class="card">
-            <div class="hero">${visual(order)}</div>
-            <div class="card-top">
-              <div class="oid">${esc(order.id)}</div>
-              <div class="when">${esc(order.date_iso)}</div>
+        const photo = order.image_url
+          ? `<img src="${esc(order.image_url)}" alt="">`
+          : `<div class="ph" style="background:${gradient(order.cake_id)}">${esc(order.emoji || "🎂")}</div>`;
+        const extras = (order.extras || []).filter((item) => item !== "inscription").join(", ") || "None";
+        orderEl.innerHTML = `<article class="order">
+          <div class="order-top">
+            ${photo}
+            <div>
+              <div class="cake">${esc(order.cake_name)}</div>
+              <div class="meta">${esc(order.date_iso)} · ${esc(order.inscription || "No inscription")}</div>
+              <div class="meta">${esc(extras)}</div>
+              <div class="total">€${Number(order.total_eur).toFixed(2)}</div>
             </div>
-            <div class="cake">${esc(order.cake_name)}</div>
-            <div class="who"><span>${esc(order.name)}</span><span>${esc(order.phone)}</span></div>
-            <div class="facts">
-              <div><small>Size</small>${esc(order.kg)} kg</div>
-              <div><small>Handover</small>${esc(where)}</div>
-              <div><small>Inscription</small>${esc(inscription)}</div>
-              <div><small>Extras</small>${esc(extras)}</div>
-            </div>
-            <div class="total-line"><small>Total</small>${esc(money(order.total_eur))}</div>
-            <div class="actions">
-              <div class="action">
-                ${order.bakery_qr || ""}
-                ${button("Send to bakery via WhatsApp", order.bakery_wa, false)}
-              </div>
-              <div class="action">
-                ${order.customer_qr || ""}
-                ${button("Send confirmation", order.customer_wa, true)}
-              </div>
-            </div>
-          </article>`;
-        }).join("");
+          </div>
+          <div class="was">
+            <button class="wa" type="button" data-kind="bakery" data-id="${esc(order.id)}" ${order.bakery_wa ? "" : "disabled"}>Open in WhatsApp · bakery</button>
+            <button class="wa" type="button" data-kind="customer" data-id="${esc(order.id)}" ${order.customer_wa ? "" : "disabled"}>Open in WhatsApp · customer</button>
+          </div>
+        </article>`;
       }
 
-      const log = data.log || [];
-      if (!log.length) {
-        logEl.innerHTML = `<div class="empty">Waiting for the first tool call.</div>`;
-      } else {
-        logEl.innerHTML = log.map((row) => {
-          const ok = !row.result || row.result.ok !== false;
-          const time = esc((row.timestamp || "").replace("T", " ").slice(0, 19));
-          return `<article class="entry">
-            <header>
-              <span class="pill${ok ? "" : " bad"}">${esc(row.name)}</span>
-              <span class="when">${time}</span>
-            </header>
-            <pre>${esc(JSON.stringify(shorten({ args: row.args, result: row.result }), null, 2))}</pre>
-          </article>`;
-        }).join("");
-      }
-      const now = new Date();
-      stampEl.textContent = "live · " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const actions = data.actions || [];
+      feedEl.innerHTML = actions.length
+        ? actions.map((action, index) => `<article class="action" data-i="${index}">
+            <div>${esc(action.icon)} ${esc(action.line)}</div>
+            <pre>${esc(JSON.stringify(action.raw, null, 2))}</pre>
+          </article>`).join("")
+        : `<div class="empty">Waiting for the first action.</div>`;
     }
+
+    async function openModal(orderId, kind) {
+      const response = await fetch(`/api/qr?order_id=${encodeURIComponent(orderId)}&kind=${encodeURIComponent(kind)}`);
+      if (!response.ok) return;
+      const payload = await response.json();
+      document.getElementById("modal-title").textContent = payload.title === "Customer" ? "Customer WhatsApp" : "Bakery WhatsApp";
+      document.getElementById("modal-qr").innerHTML = payload.qr;
+      const link = document.getElementById("modal-link");
+      link.href = payload.url;
+      link.textContent = payload.url;
+      document.getElementById("modal-preview").textContent = payload.text;
+      document.getElementById("modal").classList.add("show");
+    }
+
+    document.body.addEventListener("click", (event) => {
+      const wa = event.target.closest("button.wa");
+      if (wa && !wa.disabled) openModal(wa.dataset.id, wa.dataset.kind);
+      const action = event.target.closest(".action");
+      if (action) action.classList.toggle("open");
+    });
+    document.getElementById("modal-close").addEventListener("click", () => {
+      document.getElementById("modal").classList.remove("show");
+    });
+    document.getElementById("reset").addEventListener("click", async () => {
+      await fetch("/api/reset", { method: "POST" });
+      tick();
+    });
 
     async function tick() {
       try {
         const response = await fetch("/api/state", { cache: "no-store" });
         render(await response.json());
       } catch (err) {
-        stampEl.textContent = "refresh failed";
+        pillText.textContent = "Waiting for call";
       }
     }
     tick();
-    setInterval(tick, 2000);
+    setInterval(tick, 1000);
   </script>
 </body>
 </html>

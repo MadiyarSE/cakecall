@@ -80,7 +80,7 @@ async def notify_bakery(order_id: str) -> dict:
     """Build the bakery WhatsApp link for an order and show it on the dashboard.
 
     Args:
-        order_id: Id returned by create_order, such as "HC-0001".
+        order_id: Id returned by create_order, such as "TV-0001".
     """
     return await shop.notify_bakery(order_id)
 
@@ -94,6 +94,46 @@ async def send_customer_confirmation(order_id: str, customer_phone: str) -> dict
         customer_phone: Customer phone with country code.
     """
     return await shop.send_customer_confirmation(order_id, customer_phone)
+
+
+def _attach_transcript(session: AgentSession) -> None:
+    """Write the live call to outputs/transcript.jsonl. Never break the call if logging fails."""
+    recent_customer = {"text": ""}
+
+    def on_user_input(ev) -> None:
+        try:
+            if not getattr(ev, "is_final", False):
+                return
+            text = (getattr(ev, "transcript", "") or "").strip()
+            if not text:
+                return
+            recent_customer["text"] = text
+            shop.append_transcript("customer", text)
+        except Exception:
+            return
+
+    def on_item(ev) -> None:
+        try:
+            item = getattr(ev, "item", None)
+            role = getattr(item, "role", None)
+            text = (getattr(item, "text_content", None) or "").strip()
+            if role not in {"user", "assistant"} or not text:
+                return
+            if role == "user":
+                if text == recent_customer["text"]:
+                    return
+                recent_customer["text"] = text
+                shop.append_transcript("customer", text)
+                return
+            shop.append_transcript("agent", text)
+        except Exception:
+            return
+
+    try:
+        session.on("user_input_transcribed", on_user_input)
+        session.on("conversation_item_added", on_item)
+    except Exception:
+        return
 
 
 TOOLS = [
@@ -111,6 +151,12 @@ async def entrypoint(ctx: JobContext):
     await ctx.connect()
     today = datetime.now()
     menu_names = [cake["name"] for cake in shop.load_menu()]
+    shop.set_call_active(True)
+
+    async def _call_ended() -> None:
+        shop.set_call_active(False)
+
+    ctx.add_shutdown_callback(_call_ended)
 
     session = AgentSession(
         llm=mazed.realtime.RealtimeModel(
@@ -118,6 +164,7 @@ async def entrypoint(ctx: JobContext):
             keyterms=["Tortenhaus Vienna", "CakeCall", "Molochnaya Devochka", *menu_names],
         )
     )
+    _attach_transcript(session)
     await session.start(
         agent=Agent(instructions=shop.build_instructions(today.date()), tools=TOOLS),
         room=ctx.room,

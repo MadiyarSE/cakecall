@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent
 MENU_PATH = ROOT / "menu.json"
 ORDERS_PATH = ROOT / "orders.json"
 LOG_PATH = ROOT / "outputs" / "agent_log.jsonl"
+TRANSCRIPT_PATH = ROOT / "outputs" / "transcript.jsonl"
+CALL_PATH = ROOT / "outputs" / "call.json"
 
 KG_PER_GUEST = 0.15
 MAX_ORDERS_PER_DAY = 5
@@ -322,6 +324,107 @@ def read_orders() -> list[dict]:
     return [public_order(order) for order in reversed(orders)]
 
 
+def append_transcript(role: str, text: str) -> None:
+    """Append one spoken line. Identical repeats are ignored."""
+    text = (text or "").strip()
+    if role not in {"customer", "agent"} or not text:
+        return
+    TRANSCRIPT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    last = ""
+    if TRANSCRIPT_PATH.exists():
+        lines = TRANSCRIPT_PATH.read_text(encoding="utf-8").splitlines()
+        if lines:
+            try:
+                last = json.loads(lines[-1]).get("text", "")
+            except json.JSONDecodeError:
+                last = ""
+    if last == text:
+        return
+    record = {
+        "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "role": role,
+        "text": text,
+    }
+    with _lock:
+        with TRANSCRIPT_PATH.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def read_transcript(limit: int = 40) -> list[dict]:
+    if not TRANSCRIPT_PATH.exists():
+        return []
+    records = []
+    for line in TRANSCRIPT_PATH.read_text(encoding="utf-8").splitlines()[-limit:]:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return records
+
+
+def set_call_active(active: bool) -> None:
+    CALL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CALL_PATH.write_text(
+        json.dumps(
+            {
+                "active": bool(active),
+                "updated": datetime.now().astimezone().isoformat(timespec="seconds"),
+            }
+        )
+    )
+
+
+def call_in_progress() -> bool:
+    if not CALL_PATH.exists():
+        return False
+    try:
+        return bool(json.loads(CALL_PATH.read_text()).get("active"))
+    except (OSError, json.JSONDecodeError):
+        return False
+
+
+def reset_demo() -> None:
+    """Clear orders, tool log, and transcript so the counter starts empty."""
+    with _lock:
+        _save_orders([])
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        LOG_PATH.write_text("")
+        TRANSCRIPT_PATH.write_text("")
+
+
+def today_stats() -> dict:
+    today = datetime.now().date().isoformat()
+    with _lock:
+        orders = _load_orders()
+    todays = [order for order in orders if str(order.get("created_at", "")).startswith(today)]
+    revenue = round(sum(float(order.get("total_eur") or 0) for order in todays), 2)
+    return {"orders_today": len(todays), "revenue_today": revenue}
+
+
+def message_for(order_id: str, kind: str) -> dict | None:
+    with _lock:
+        _orders, order = _find_order(order_id)
+    if order is None:
+        return None
+    view = public_order(order)
+    if kind == "customer":
+        return {
+            "kind": "customer",
+            "title": "Customer",
+            "url": view.get("customer_wa") or "",
+            "text": customer_message(order),
+        }
+    return {
+        "kind": "bakery",
+        "title": "Bakery",
+        "url": view.get("bakery_wa") or "",
+        "text": bakery_message(order),
+    }
+
+
 def read_log(limit: int = 40) -> list[dict]:
     if not LOG_PATH.exists():
         return []
@@ -621,9 +724,16 @@ async def create_order(
                 args,
                 {"ok": False, "reason": f"{picked.isoformat()} already has 5 orders. Pick another day."},
             )
-        number = 1 + max((int(order["id"].split("-")[1]) for order in orders if order.get("id", "").startswith("HC-")), default=0)
+        number = 1 + max(
+            (
+                int(order["id"].split("-")[1])
+                for order in orders
+                if order.get("id", "").startswith("TV-") and order["id"].split("-")[1].isdigit()
+            ),
+            default=0,
+        )
         order = {
-            "id": f"HC-{number:04d}",
+            "id": f"TV-{number:04d}",
             "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "name": customer,
             "phone": phone_digits,
