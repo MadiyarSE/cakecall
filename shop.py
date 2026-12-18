@@ -310,10 +310,12 @@ def public_order(order: dict) -> dict:
     """Order plus WhatsApp links and the cake photo, for the dashboard."""
     view = dict(order)
     bakery_phone = os.getenv("BAKERY_PHONE", "")
-    view["bakery_wa"] = order.get("bakery_wa") or wa_link(bakery_phone, bakery_message(order))
-    view["customer_wa"] = order.get("customer_wa") or wa_link(
-        order.get("phone", ""), customer_message(order)
-    )
+    bakery_text = bakery_message(order)
+    customer_text = customer_message(order)
+    view["bakery_text"] = bakery_text
+    view["customer_text"] = customer_text
+    view["bakery_wa"] = wa_link(bakery_phone, bakery_text) or order.get("bakery_wa") or ""
+    view["customer_wa"] = wa_link(order.get("phone", ""), customer_text) or order.get("customer_wa") or ""
     view.update(cake_visual(order.get("cake_id", "")))
     return view
 

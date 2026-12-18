@@ -6,125 +6,131 @@
   <title>CakeCall · Tortenhaus Vienna</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Outfit:wght@420;640&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Inter:wght@440;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #f7f1e8;
-      --muted: #b5a89a;
-      --line: rgba(247, 241, 232, 0.12);
-      --gold: #e4b56a;
-      --card: #221c18;
-      --bg: #100e0c;
+      --bg: #1a1210;
+      --cream: #f5e6d3;
+      --gold: #d4a056;
+      --muted: rgba(245, 230, 211, 0.62);
+      --line: rgba(212, 160, 86, 0.32);
+      --glass: rgba(245, 230, 211, 0.07);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Outfit, "Avenir Next", sans-serif; }
-    .screen { height: 100vh; display: flex; flex-direction: column; }
+    html, body { margin: 0; height: 100%; overflow: hidden; color: var(--cream); font-family: Inter, "Avenir Next", sans-serif; background: var(--bg); }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; opacity: 0.18;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+    .screen { position: relative; height: 100vh; display: flex; flex-direction: column; }
     header {
-      height: 76px;
-      flex: none;
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      padding: 0 28px;
-      border-bottom: 1px solid var(--line);
+      height: 64px; flex: none; display: flex; align-items: center; gap: 18px;
+      padding: 0 28px; border-bottom: 1px solid var(--line);
     }
-    h1 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 560; letter-spacing: -0.03em; }
+    h1 { margin: 0; font-family: "Playfair Display", Fraunces, Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: #2a2420;
-      color: var(--muted);
-      font-size: 16px;
-      font-weight: 640;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px 7px 10px; border-radius: 999px;
+      background: rgba(245, 230, 211, 0.06); color: var(--muted);
+      border: 1px solid rgba(245, 230, 211, 0.12); font-size: 14px; font-weight: 600;
     }
-    .pill.on { background: #163224; color: #b6f0c8; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #6d645c; }
-    .pill.on .dot { background: #3ddc84; }
-    .stats { margin-left: auto; display: flex; gap: 28px; }
-    .stats div { text-align: right; }
-    .stats small { display: block; color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
-    .stats strong { font-size: 26px; font-weight: 640; }
-    button.reset {
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font: inherit;
-      font-size: 14px;
-      cursor: pointer;
-    }
+    .pill.on { color: #d8ffe8; border-color: rgba(80, 200, 120, 0.45); background: rgba(32, 92, 58, 0.45); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #6d645c; }
+    .pill.on .dot { background: #3ddc84; box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.7); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(61, 220, 132, 0); } }
+    .wave { display: none; gap: 2px; height: 14px; align-items: flex-end; }
+    .pill.on .wave { display: inline-flex; }
+    .wave i { width: 3px; height: 5px; border-radius: 2px; background: #9cf0bf; animation: bar 0.9s ease-in-out infinite; }
+    .wave i:nth-child(2) { animation-delay: .15s; } .wave i:nth-child(3) { animation-delay: .3s; }
+    .wave i:nth-child(4) { animation-delay: .45s; }
+    @keyframes bar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .stats { margin-left: auto; display: flex; gap: 26px; }
+    .stats small { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .stats strong { font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 560; }
+    button.reset { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
     main { flex: 1; min-height: 0; display: grid; grid-template-columns: 40% 35% 25%; }
-    section { min-height: 0; padding: 18px 22px 16px; display: flex; flex-direction: column; }
-    section + section { border-left: 1px solid var(--line); }
-    h2 { margin: 0 0 12px; color: var(--muted); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
-    .transcript { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; overflow: hidden; }
-    .bubble { max-width: 92%; padding: 12px 14px; border-radius: 18px; font-size: 20px; line-height: 1.3; }
-    .bubble.customer { align-self: flex-start; background: #2a2420; }
-    .bubble.agent { align-self: flex-end; background: #3d2c1e; }
-    .who { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-    .empty { color: var(--muted); font-size: 20px; }
-    .steps { list-style: none; margin: 0; padding: 0; }
-    .step { display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; opacity: 0.38; }
-    .step.on { opacity: 1; }
-    .badge {
-      width: 42px; height: 42px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: #2a2420; font-size: 20px;
+    section { min-height: 0; padding: 14px 18px 12px; display: flex; flex-direction: column; }
+    section + section { border-left: 1px solid rgba(212, 160, 86, 0.16); }
+    h2 { margin: 0 0 10px; color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
+    .transcript { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; }
+    .bubble { max-width: 86%; padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.35; animation: rise .45s ease; }
+    .bubble.customer { align-self: flex-end; background: var(--cream); color: #1a1210; border-bottom-right-radius: 6px; }
+    .bubble.agent { align-self: flex-start; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); border-bottom-left-radius: 6px; }
+    .who { display: block; margin-bottom: 3px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.62; }
+    .typing { align-self: flex-start; display: flex; gap: 5px; padding: 12px 16px; }
+    .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: blink 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+    .standby { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .avatar { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-family: "Playfair Display", serif; font-size: 40px; color: #1a1210; background: radial-gradient(circle at 30% 30%, #f0d7a8, var(--gold) 55%, #8a5a2b); box-shadow: 0 0 0 8px rgba(212, 160, 86, 0.15); }
+    .standby strong { font-family: Fraunces, serif; font-size: 26px; font-weight: 560; }
+    .standby span { color: var(--muted); }
+    .bigwave { display: flex; gap: 5px; align-items: flex-end; height: 36px; }
+    .bigwave i { width: 6px; border-radius: 4px; background: var(--gold); animation: bar 1s ease-in-out infinite; }
+    .bigwave i:nth-child(1) { animation-delay: 0s; } .bigwave i:nth-child(2) { animation-delay: .1s; }
+    .bigwave i:nth-child(3) { animation-delay: .2s; } .bigwave i:nth-child(4) { animation-delay: .3s; }
+    .bigwave i:nth-child(5) { animation-delay: .15s; }
+    .rail-wrap { position: relative; flex: none; }
+    .rail { position: absolute; left: 15px; top: 16px; bottom: 16px; width: 2px; background: rgba(245, 230, 211, 0.12); }
+    .rail-fill { width: 100%; height: 0; background: linear-gradient(var(--gold), #f0d7a8); transition: height .6s ease; }
+    .steps { list-style: none; margin: 0; padding: 0; position: relative; }
+    .step { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; margin-bottom: 4px; opacity: .38; }
+    .step.on { opacity: 1; animation: rise .5s ease; }
+    .badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(245,230,211,.08); border: 1px solid var(--line); font-size: 15px; position: relative; z-index: 1; }
+    .step.on .badge { background: var(--gold); color: #1a1210; border-color: transparent; animation: glow 1.4s ease; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(212, 160, 86, .75); } 100% { box-shadow: 0 0 0 12px rgba(212, 160, 86, 0); } }
+    .step .label { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+    .step .detail { font-size: 14px; line-height: 1.2; color: var(--cream); }
+    #order { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .hero {
+      margin-top: 8px; flex: 1; min-height: 132px; max-height: 240px; border-radius: 24px; overflow: hidden; position: relative;
+      border: 1px solid var(--line); background: #2a1c16; transform-origin: center bottom;
     }
-    .step.on .badge { background: var(--gold); }
-    .step .label { font-size: 15px; font-weight: 640; }
-    .step .detail { font-size: 18px; line-height: 1.2; }
-    .order {
-      margin-top: auto;
-      background: var(--card);
-      border-radius: 18px;
-      padding: 12px;
-    }
-    .order-top { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
-    .order img, .ph { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; }
-    .ph { display: grid; place-items: center; font-size: 40px; }
-    .cake { font-family: Fraunces, Georgia, serif; font-size: 26px; line-height: 1.05; }
-    .meta { margin-top: 6px; color: var(--muted); font-size: 16px; }
-    .total { margin-top: 8px; color: var(--gold); font-size: 28px; font-weight: 640; }
-    .was { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    button.wa {
-      border: 0; cursor: pointer;
-      background: #25d366; color: #083018;
-      font: inherit; font-size: 18px; font-weight: 640;
-      border-radius: 12px; padding: 12px 10px;
-    }
-    button.wa:disabled { opacity: 0.4; cursor: default; }
+    .hero.pop { animation: cardin .55s cubic-bezier(.2,.8,.2,1); }
+    @keyframes cardin { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+    .hero img, .hero .ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero .ph { display: grid; place-items: center; font-size: 48px; }
+    .hero .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,18,16,.88) 0%, rgba(26,18,16,.15) 58%, transparent 100%); }
+    .hero .caption { position: absolute; left: 16px; right: 16px; bottom: 12px; }
+    .hero .cake { font-family: "Playfair Display", serif; font-size: 26px; line-height: 1; }
+    .hero .total { font-family: Fraunces, serif; font-size: 22px; color: var(--gold); }
+    .hero .meta { color: var(--cream); font-size: 13px; opacity: .85; }
+    .phone-row { margin-top: 8px; display: grid; grid-template-columns: 168px 1fr; gap: 12px; align-items: center; min-height: 0; }
+    .phone { width: 168px; background: #0c0c0c; border-radius: 26px; border: 2px solid #4a3d34; padding: 8px 7px 10px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+    .notch { width: 62px; height: 10px; margin: 0 auto 6px; background: #000; border-radius: 0 0 8px 8px; }
+    .wa-app { border-radius: 14px; overflow: hidden; }
+    .wa-head { background: #075e54; color: #fff; font-size: 11px; font-weight: 600; padding: 6px 8px; display: flex; justify-content: space-between; }
+    .wa-body { background: #0b141a; padding: 8px; min-height: 78px; }
+    .wa-msg { background: #005c4b; color: #e7ffef; border-radius: 10px 10px 3px 10px; padding: 7px 8px; font-size: 11px; line-height: 1.3; white-space: pre-wrap; max-height: 92px; overflow: hidden; }
+    .send { width: 100%; border: 0; cursor: pointer; border-radius: 16px; padding: 14px 12px; font: inherit; font-weight: 600; font-size: 15px; color: #1a1210; background: linear-gradient(180deg, #e7c27a, var(--gold)); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tabs button { flex: 1; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; padding: 6px; cursor: pointer; }
+    .tabs button.on { background: var(--cream); color: #1a1210; border-color: transparent; }
     .feed { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
-    .action {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 16px;
-      line-height: 1.35;
-      cursor: pointer;
-    }
+    .action { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); border-radius: 18px; padding: 10px 12px; font-size: 14px; line-height: 1.35; cursor: pointer; }
     .action pre { display: none; margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; color: var(--muted); font-size: 11px; }
     .action.open pre { display: block; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; place-items: center; z-index: 5; }
+    .modal { position: fixed; inset: 0; background: rgba(12, 8, 6, .72); display: none; place-items: center; z-index: 6; }
     .modal.show { display: grid; }
-    .sheet { width: min(520px, 94vw); background: #171310; border-radius: 22px; padding: 22px; text-align: center; }
-    .sheet h3 { margin: 0 0 12px; font-size: 24px; }
-    .qrbox { display: inline-block; background: #fff; padding: 12px; border-radius: 16px; }
-    .qrbox svg { width: 320px; height: 320px; display: block; }
-    .link { display: block; margin: 12px 0; color: var(--gold); font-size: 14px; word-break: break-all; }
-    .preview { margin: 0; text-align: left; white-space: pre-wrap; background: #d9fdd3; color: #111; border-radius: 14px 14px 14px 4px; padding: 12px 14px; font-size: 16px; line-height: 1.35; }
-    .close { margin-top: 14px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; }
+    .sheet { width: min(460px, 92vw); background: rgba(36, 26, 22, .92); border: 1px solid var(--line); backdrop-filter: blur(16px); border-radius: 24px; padding: 18px 18px 14px; text-align: center; }
+    .sheet h3 { margin: 0 0 10px; font-family: "Playfair Display", serif; font-size: 26px; }
+    .qrbox { display: inline-block; background: #fff; padding: 10px; border-radius: 16px; }
+    .qrbox svg { width: 360px; height: 360px; display: block; }
+    .link { display: block; margin: 8px 0; color: var(--gold); font-size: 13px; word-break: break-all; }
+    .close { margin-top: 6px; background: transparent; color: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+    #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+    #confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.3s ease-in forwards; }
+    @keyframes fall { to { transform: translateY(100vh) rotate(240deg); opacity: .2; } }
   </style>
 </head>
 <body>
+  <div id="confetti"></div>
   <div class="screen">
     <header>
       <h1>CakeCall · Tortenhaus Vienna</h1>
-      <div class="pill" id="pill"><span class="dot"></span><span id="pill-text">Waiting for call</span></div>
+      <div class="pill" id="pill"><span class="dot"></span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="pill-text">Waiting for call</span></div>
       <div class="stats">
         <div><small>Orders today</small><strong id="orders-today">0</strong></div>
         <div><small>Revenue today</small><strong id="revenue-today">€0.00</strong></div>
@@ -138,7 +144,10 @@
       </section>
       <section>
         <h2>Order progress</h2>
-        <ol class="steps" id="steps"></ol>
+        <div class="rail-wrap">
+          <div class="rail"><div class="rail-fill" id="rail-fill"></div></div>
+          <ol class="steps" id="steps"></ol>
+        </div>
         <div id="order"></div>
       </section>
       <section>
@@ -152,7 +161,6 @@
       <h3 id="modal-title">WhatsApp</h3>
       <div class="qrbox" id="modal-qr"></div>
       <a class="link" id="modal-link" href="#" target="_blank" rel="noopener"></a>
-      <p class="preview" id="modal-preview"></p>
       <button class="close" id="modal-close" type="button">Close</button>
     </div>
   </div>
@@ -163,106 +171,170 @@
     const feedEl = document.getElementById("feed");
     const pill = document.getElementById("pill");
     const pillText = document.getElementById("pill-text");
+    let phoneKind = "bakery";
+    let seenOrder = undefined;
+    let revenueNow = 0;
+    let signature = "";
 
     function esc(value) {
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
     }
-
     function gradient(seed) {
-      let hue = 18;
+      let hue = 24;
       for (const char of String(seed || "cake")) hue = (hue * 33 + char.charCodeAt(0)) % 360;
-      return `linear-gradient(145deg, hsl(${hue} 46% 42%), hsl(${(hue + 36) % 360} 32% 16%))`;
+      return `linear-gradient(145deg, hsl(${hue} 42% 38%), hsl(${(hue + 28) % 360} 28% 16%))`;
     }
-
+    function burst() {
+      const layer = document.getElementById("confetti");
+      const colors = ["#d4a056", "#f5e6d3", "#fff", "#e07a5f", "#f2cc8f"];
+      for (let i = 0; i < 48; i++) {
+        const bit = document.createElement("i");
+        bit.style.left = Math.random() * 100 + "%";
+        bit.style.background = colors[i % colors.length];
+        bit.style.animationDelay = (Math.random() * 0.2) + "s";
+        layer.appendChild(bit);
+        setTimeout(() => bit.remove(), 1500);
+      }
+    }
+    function countTo(target) {
+      const el = document.getElementById("revenue-today");
+      const start = revenueNow;
+      const t0 = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / 700);
+        const value = start + (target - start) * p;
+        el.textContent = "€" + value.toFixed(2);
+        if (p < 1) requestAnimationFrame(frame);
+        else revenueNow = target;
+      }
+      requestAnimationFrame(frame);
+    }
     function render(data) {
-      pill.classList.toggle("on", !!data.call_active);
-      pillText.textContent = data.call_active ? "Call in progress" : "Waiting for call";
+      const live = !!data.call_active;
+      pill.classList.toggle("on", live);
+      pillText.textContent = live ? "Live call" : "Waiting for call";
       const stats = data.stats || {};
       document.getElementById("orders-today").textContent = stats.orders_today || 0;
-      document.getElementById("revenue-today").textContent = "€" + Number(stats.revenue_today || 0).toFixed(2);
+      countTo(Number(stats.revenue_today || 0));
 
-      const lines = (data.transcript || []).slice(-6);
-      transcriptEl.innerHTML = lines.length
-        ? lines.map((line) => `<div class="bubble ${line.role === "agent" ? "agent" : "customer"}">
+      const lines = (data.transcript || []).slice(-5);
+      if (!lines.length) {
+        transcriptEl.innerHTML = `<div class="standby">
+          <div class="avatar">S</div>
+          <div class="bigwave">${"<i></i>".repeat(5)}</div>
+          <strong>Sophie</strong>
+          <span>AI order manager</span>
+        </div>`;
+      } else {
+        const typing = live && lines[lines.length - 1].role !== "agent"
+          ? `<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>` : "";
+        transcriptEl.innerHTML = lines.map((line) => `<div class="bubble ${line.role === "agent" ? "agent" : "customer"}">
             <span class="who">${line.role === "agent" ? "Sophie" : "Customer"}</span>${esc(line.text)}
-          </div>`).join("")
-        : `<div class="empty">The conversation will appear here.</div>`;
+          </div>`).join("") + typing;
+      }
 
-      stepsEl.innerHTML = (data.steps || []).map((step) => `<li class="step${step.on ? " on" : ""}">
+      const steps = data.steps || [];
+      const last = steps.reduce((acc, step, index) => step.on ? index : acc, -1);
+      document.getElementById("rail-fill").style.height = last <= 0 ? "0%" : (last / (steps.length - 1) * 100) + "%";
+      stepsEl.innerHTML = steps.map((step) => `<li class="step${step.on ? " on" : ""}">
         <div class="badge">${esc(step.icon)}</div>
         <div>
           <div class="label">${esc(step.number)} ${esc(step.label)}</div>
-          <div class="detail">${esc(step.detail || "—")}</div>
+          <div class="detail">${esc(step.detail || "Waiting")}</div>
         </div>
       </li>`).join("");
 
       const order = data.order;
+      if (order && seenOrder && order.id !== seenOrder) burst();
+      if (order) seenOrder = order.id;
       if (!order) {
-        orderEl.innerHTML = `<div class="order"><div class="empty">No order yet.</div></div>`;
+        orderEl.innerHTML = "";
       } else {
         const photo = order.image_url
           ? `<img src="${esc(order.image_url)}" alt="">`
           : `<div class="ph" style="background:${gradient(order.cake_id)}">${esc(order.emoji || "🎂")}</div>`;
-        const extras = (order.extras || []).filter((item) => item !== "inscription").join(", ") || "None";
-        orderEl.innerHTML = `<article class="order">
-          <div class="order-top">
-            ${photo}
-            <div>
+        const extras = (order.extras || []).filter((item) => item !== "inscription").join(", ");
+        const text = phoneKind === "customer" ? (order.customer_text || "") : (order.bakery_text || "");
+        const who = phoneKind === "customer" ? "Customer" : "Bakery";
+        orderEl.innerHTML = `<article class="hero pop">
+            ${photo}<div class="shade"></div>
+            <div class="caption">
               <div class="cake">${esc(order.cake_name)}</div>
-              <div class="meta">${esc(order.date_iso)} · ${esc(order.inscription || "No inscription")}</div>
-              <div class="meta">${esc(extras)}</div>
               <div class="total">€${Number(order.total_eur).toFixed(2)}</div>
+              <div class="meta">${esc(order.date_iso)} · ${esc(order.inscription || "No inscription")}${extras ? " · " + esc(extras) : ""}</div>
             </div>
-          </div>
-          <div class="was">
-            <button class="wa" type="button" data-kind="bakery" data-id="${esc(order.id)}" ${order.bakery_wa ? "" : "disabled"}>Open in WhatsApp · bakery</button>
-            <button class="wa" type="button" data-kind="customer" data-id="${esc(order.id)}" ${order.customer_wa ? "" : "disabled"}>Open in WhatsApp · customer</button>
-          </div>
-        </article>`;
+          </article>
+          <div class="phone-row">
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="wa-app">
+                <div class="wa-head"><span>WhatsApp</span><span>${esc(who)}</span></div>
+                <div class="wa-body"><div class="wa-msg">${esc(text)}</div></div>
+              </div>
+            </div>
+            <div>
+              <div class="tabs">
+                <button type="button" class="kind${phoneKind === "bakery" ? " on" : ""}" data-kind="bakery">Bakery</button>
+                <button type="button" class="kind${phoneKind === "customer" ? " on" : ""}" data-kind="customer">Customer</button>
+              </div>
+              <button class="send" type="button" data-kind="${phoneKind}" data-id="${esc(order.id)}">Send via WhatsApp</button>
+            </div>
+          </div>`;
       }
 
-      const actions = data.actions || [];
+      const actions = (data.actions || []).slice(0, 5);
       feedEl.innerHTML = actions.length
-        ? actions.map((action, index) => `<article class="action" data-i="${index}">
+        ? actions.map((action) => `<article class="action">
             <div>${esc(action.icon)} ${esc(action.line)}</div>
             <pre>${esc(JSON.stringify(action.raw, null, 2))}</pre>
           </article>`).join("")
-        : `<div class="empty">Waiting for the first action.</div>`;
+        : `<div class="standby"><span>Waiting for the first action.</span></div>`;
     }
 
     async function openModal(orderId, kind) {
       const response = await fetch(`/api/qr?order_id=${encodeURIComponent(orderId)}&kind=${encodeURIComponent(kind)}`);
       if (!response.ok) return;
       const payload = await response.json();
-      document.getElementById("modal-title").textContent = payload.title === "Customer" ? "Customer WhatsApp" : "Bakery WhatsApp";
+      document.getElementById("modal-title").textContent = payload.title === "Customer" ? "Customer" : "Bakery";
       document.getElementById("modal-qr").innerHTML = payload.qr;
       const link = document.getElementById("modal-link");
       link.href = payload.url;
       link.textContent = payload.url;
-      document.getElementById("modal-preview").textContent = payload.text;
       document.getElementById("modal").classList.add("show");
     }
 
     document.body.addEventListener("click", (event) => {
-      const wa = event.target.closest("button.wa");
-      if (wa && !wa.disabled) openModal(wa.dataset.id, wa.dataset.kind);
+      const kind = event.target.closest("button.kind");
+      if (kind) { phoneKind = kind.dataset.kind; signature = ""; tick(); return; }
+      const send = event.target.closest("button.send");
+      if (send) openModal(send.dataset.id, send.dataset.kind);
       const action = event.target.closest(".action");
-      if (action) action.classList.toggle("open");
+      if (action && !event.target.closest("pre")) action.classList.toggle("open");
     });
     document.getElementById("modal-close").addEventListener("click", () => {
       document.getElementById("modal").classList.remove("show");
     });
     document.getElementById("reset").addEventListener("click", async () => {
       await fetch("/api/reset", { method: "POST" });
+      seenOrder = undefined;
+      signature = "";
       tick();
     });
 
     async function tick() {
       try {
         const response = await fetch("/api/state", { cache: "no-store" });
-        render(await response.json());
+        const data = await response.json();
+        const key = JSON.stringify({
+          c: data.call_active, s: data.stats, t: data.transcript, steps: data.steps,
+          id: data.order && data.order.id, kind: phoneKind,
+          a: (data.actions || []).map((item) => item.line)
+        });
+        if (key === signature) return;
+        signature = key;
+        render(data);
       } catch (err) {
         pillText.textContent = "Waiting for call";
       }

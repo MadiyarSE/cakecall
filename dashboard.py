@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 WA_LINK = re.compile(r"^https://wa\.me/\d+\?text=.+")
 
 
-def qr_svg(url: str, pixels: int = 320) -> str:
+def qr_svg(url: str, pixels: int = 360) -> str:
     code = segno.make(url, error="h")
     modules = code.symbol_size(scale=1, border=2)[0]
     scale = max(1, math.ceil(pixels / modules))
@@ -196,7 +196,7 @@ def api_qr(order_id: str, kind: str = "bakery") -> JSONResponse:
     url = payload.get("url") or ""
     if not WA_LINK.match(url):
         raise HTTPException(status_code=400, detail="WhatsApp link is not a wa.me URL")
-    svg = qr_svg(url, pixels=320)
+    svg = qr_svg(url, pixels=360)
     return JSONResponse({**payload, "qr": svg})
 
 
