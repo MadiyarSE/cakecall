@@ -53,7 +53,7 @@
     section { min-height: 0; padding: 14px 18px 12px; display: flex; flex-direction: column; }
     section + section { border-left: 1px solid rgba(212, 160, 86, 0.16); }
     h2 { margin: 0 0 10px; color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
-    .transcript { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; }
+    .transcript { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; overflow-y: auto; }
     .bubble { max-width: 86%; padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.35; animation: rise .45s ease; }
     .bubble.customer { align-self: flex-end; background: var(--cream); color: #1a1210; border-bottom-right-radius: 6px; }
     .bubble.agent { align-self: flex-start; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); border-bottom-left-radius: 6px; }
@@ -86,17 +86,18 @@
     .rail { position: absolute; left: 15px; top: 16px; bottom: 16px; width: 2px; background: rgba(245, 230, 211, 0.12); }
     .rail-fill { width: 100%; height: 0; background: linear-gradient(var(--gold), #f0d7a8); transition: height .6s ease; }
     .steps { list-style: none; margin: 0; padding: 0; position: relative; }
-    .step { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; margin-bottom: 4px; opacity: .38; }
+    .step { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: center; margin-bottom: 1px; opacity: .38; }
     .step.on { opacity: 1; animation: rise .5s ease; }
-    .badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(245,230,211,.08); border: 1px solid var(--line); font-size: 15px; position: relative; z-index: 1; }
+    .badge { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(245,230,211,.08); border: 1px solid var(--line); font-size: 12px; position: relative; z-index: 1; }
     .step.on .badge { background: var(--gold); color: #1a1210; border-color: transparent; animation: glow 1.4s ease; }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(212, 160, 86, .75); } 100% { box-shadow: 0 0 0 12px rgba(212, 160, 86, 0); } }
-    .step .label { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
-    .step .detail { font-size: 14px; line-height: 1.2; color: var(--cream); }
+    .step .label { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+    .step .detail { font-size: 12px; line-height: 1.15; color: var(--cream); }
     #order { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .waiting { margin-top: 12px; color: var(--muted); font-family: Fraunces, serif; font-size: 22px; }
     .hero {
-      margin-top: 8px; flex: 1; min-height: 132px; max-height: 240px; border-radius: 24px; overflow: hidden; position: relative;
+      margin-top: 8px; height: 220px; flex: none; border-radius: 24px; overflow: hidden; position: relative;
       border: 1px solid var(--line); background: #2a1c16; transform-origin: center bottom;
     }
     .hero.pop { animation: cardin .55s cubic-bezier(.2,.8,.2,1); }
@@ -108,13 +109,16 @@
     .hero .cake { font-family: "Playfair Display", serif; font-size: 26px; line-height: 1; }
     .hero .total { font-family: Fraunces, serif; font-size: 22px; color: var(--gold); }
     .hero .meta { color: var(--cream); font-size: 13px; opacity: .85; }
-    .phone-row { margin-top: 8px; display: grid; grid-template-columns: 168px 1fr; gap: 12px; align-items: center; min-height: 0; }
-    .phone { width: 168px; background: #0c0c0c; border-radius: 26px; border: 2px solid #4a3d34; padding: 8px 7px 10px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
-    .notch { width: 62px; height: 10px; margin: 0 auto 6px; background: #000; border-radius: 0 0 8px 8px; }
-    .wa-app { border-radius: 14px; overflow: hidden; }
-    .wa-head { background: #075e54; color: #fff; font-size: 11px; font-weight: 600; padding: 6px 8px; display: flex; justify-content: space-between; }
-    .wa-body { background: #0b141a; padding: 8px; min-height: 78px; }
-    .wa-msg { background: #005c4b; color: #e7ffef; border-radius: 10px 10px 3px 10px; padding: 7px 8px; font-size: 11px; line-height: 1.3; white-space: pre-wrap; max-height: 92px; overflow: hidden; }
+    .phone-row { margin-top: 8px; display: grid; grid-template-columns: 1fr 148px; gap: 12px; align-items: start; min-height: 0; }
+    .phone { width: 100%; background: #0c0c0c; border-radius: 24px; border: 2px solid #4a3d34; padding: 4px 6px 8px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+    .notch { width: 72px; height: 8px; margin: 0 auto 4px; background: #000; border-radius: 0 0 8px 8px; }
+    .wa-app { border-radius: 16px; overflow: hidden; }
+    .wa-head { background: #075e54; color: #fff; padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+    .wa-name { font-size: 15px; font-weight: 600; }
+    .wa-body { background: #0b141a; padding: 10px; }
+    .wa-msg { background: #005c4b; color: #e7ffef; border-radius: 12px 12px 4px 12px; padding: 8px 10px 4px; font-size: 17px; line-height: 1.25; white-space: pre-wrap; }
+    .wa-meta { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; color: rgba(231,255,239,.75); }
+    .ticks { color: #53bdeb; letter-spacing: -2px; font-size: 14px; }
     .send { width: 100%; border: 0; cursor: pointer; border-radius: 16px; padding: 14px 12px; font: inherit; font-weight: 600; font-size: 15px; color: #1a1210; background: linear-gradient(180deg, #e7c27a, var(--gold)); }
     .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
     .tabs button { flex: 1; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; padding: 6px; cursor: pointer; }
@@ -247,7 +251,7 @@
       document.getElementById("orders-today").textContent = stats.orders_today || 0;
       countTo(Number(stats.revenue_today || 0));
 
-      const lines = (data.transcript || []).slice(-5);
+      const lines = data.transcript || [];
       if (!lines.length) {
         transcriptEl.innerHTML = `<div class="standby">
           <div class="avatar">S</div>
@@ -261,6 +265,7 @@
         transcriptEl.innerHTML = lines.map((line) => `<div class="bubble ${line.role === "agent" ? "agent" : "customer"}">
             <span class="who">${line.role === "agent" ? "Sophie" : "Customer"}</span>${esc(line.text)}
           </div>`).join("") + typing;
+        transcriptEl.scrollTop = transcriptEl.scrollHeight;
       }
 
       const steps = data.steps || [];
@@ -278,14 +283,15 @@
       if (order && seenOrder && order.id !== seenOrder) burst();
       if (order) seenOrder = order.id;
       if (!order) {
-        orderEl.innerHTML = "";
+        orderEl.innerHTML = `<div class="waiting">Waiting for order…</div>`;
       } else {
         const photo = order.image_url
           ? `<img src="${esc(order.image_url)}" alt="">`
           : `<div class="ph" style="background:${gradient(order.cake_id)}">${esc(order.emoji || "🎂")}</div>`;
         const extras = (order.extras || []).filter((item) => item !== "inscription").join(", ");
         const text = phoneKind === "customer" ? (order.customer_text || "") : (order.bakery_text || "");
-        const who = phoneKind === "customer" ? "Customer" : "Bakery";
+        const contact = phoneKind === "customer" ? (order.name || "Customer") : "Tortenhaus Bakery";
+        const stamp = String(order.created_at || "").slice(11, 16) || "";
         orderEl.innerHTML = `<article class="hero pop">
             ${photo}<div class="shade"></div>
             <div class="caption">
@@ -298,8 +304,8 @@
             <div class="phone">
               <div class="notch"></div>
               <div class="wa-app">
-                <div class="wa-head"><span>WhatsApp</span><span>${esc(who)}</span></div>
-                <div class="wa-body"><div class="wa-msg">${esc(text)}</div></div>
+                <div class="wa-head"><span class="wa-name">${esc(contact)}</span></div>
+                <div class="wa-body"><div class="wa-msg">${esc(text)}<div class="wa-meta"><span>${esc(stamp)}</span><span class="ticks">✓✓</span></div></div></div>
               </div>
             </div>
             <div>

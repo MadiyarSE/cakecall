@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -148,9 +149,28 @@ def _steps(log: list[dict]) -> list[dict]:
     return steps
 
 
+def _current_call_log(log: list[dict], orders: list[dict]) -> tuple[list[dict], list[dict]]:
+    """While a call is live, hide progress and orders from before it started."""
+    path = shop.CALL_PATH
+    if not path.exists():
+        return log, orders
+    try:
+        marker = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return log, orders
+    if not marker.get("active"):
+        return log, orders
+    started = str(marker.get("updated") or "")
+    if not started:
+        return [], []
+    return (
+        [entry for entry in log if str(entry.get("timestamp") or "") >= started],
+        [order for order in orders if str(order.get("created_at") or "") >= started],
+    )
+
+
 def state() -> dict:
-    log = shop.read_log(limit=80)
-    orders = shop.read_orders()
+    log, orders = _current_call_log(shop.read_log(limit=80), shop.read_orders())
     actions = []
     for entry in log[:8]:
         actions.append(
